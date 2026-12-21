@@ -43,6 +43,6 @@ TC-S21 v1 cases TC-01..TC-10 still pass (add/list/delete/validation)
 TC-S22 npm test passes and does not change data/habits.json
 
 ## UI (manual)
-TC-S23 Row shows "Done today" button and "Streak: X days"
+TC-S23 Row shows "Done today" button and "Streak: N day(s)"
 TC-S24 Click Done today -> streak updates without reload; button disabled; label shows "Done today"
 TC-S25 Reload page -> button stays disabled for today
