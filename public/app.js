@@ -34,7 +34,7 @@ function habitHtml(habit) {
     </div>
     <div>
       <button data-id="${habit.id}" data-action="checkin" ${doneToday ? "disabled" : ""}>
-        ${doneToday ? "Done today" : "Mark done"}
+        Done today
       </button>
       <button data-id="${habit.id}" data-action="delete">Delete</button>
     </div>
