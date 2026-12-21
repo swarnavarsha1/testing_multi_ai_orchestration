@@ -32,6 +32,7 @@ All non-2xx errors use:
 
 - File: `data/habits.json`
 - Persists across app restarts on same machine.
+- Optional override: set `HABITS_DATA_FILE` to use a different file path.
 
 ## Run tests
 

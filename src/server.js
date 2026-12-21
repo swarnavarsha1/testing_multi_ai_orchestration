@@ -17,6 +17,13 @@ function sendError(res, status, code, message) {
   return res.status(status).json({ error: { code, message } });
 }
 
+app.use((err, _req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return sendError(res, 400, "INVALID_JSON", "Request body must be valid JSON");
+  }
+  return next(err);
+});
+
 app.get("/api/health", (_req, res) => {
   return res.status(200).json({ ok: true });
 });

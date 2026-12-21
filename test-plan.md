@@ -13,6 +13,7 @@ Validate local Habit Tracker supports:
 - Install: `npm install`
 - Server command: `npm start`
 - Base URL: `http://localhost:3000/api`
+- Execution order: run API checks on a **fresh clone before `npm test`**
 
 ## Test Cases
 
@@ -63,3 +64,10 @@ Validate local Habit Tracker supports:
   2. Restart server
   3. Call `GET /habits`
 - Expect: added habit still exists
+
+### TC-10: Malformed JSON request body
+- Request: `POST /habits` with `Content-Type: application/json` and invalid body like `{bad`
+- Expect: `400` and:
+  ```json
+  { "error": { "code": "INVALID_JSON", "message": "Request body must be valid JSON" } }
+  ```

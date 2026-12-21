@@ -1,12 +1,15 @@
 const fs = require("fs");
 const path = require("path");
 
-const DATA_DIR = path.resolve(__dirname, "..", "..", "data");
-const DATA_FILE = path.resolve(DATA_DIR, "habits.json");
+const DEFAULT_DATA_FILE = path.resolve(__dirname, "..", "..", "data", "habits.json");
+const DATA_FILE = process.env.HABITS_DATA_FILE
+  ? path.resolve(process.env.HABITS_DATA_FILE)
+  : DEFAULT_DATA_FILE;
 
 function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  const dataDir = path.dirname(DATA_FILE);
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
   }
 }
 
@@ -19,7 +22,7 @@ function ensureDataFile() {
 
 function loadHabits() {
   ensureDataFile();
-  const raw = fs.readFileSync(DATA_FILE, "utf8");
+  const raw = fs.readFileSync(DATA_FILE, "utf8").replace(/^\uFEFF+/, "");
   if (!raw.trim()) {
     return [];
   }
