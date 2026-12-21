@@ -6,6 +6,12 @@ const {
   saveHabits,
   sortByCreatedAtDesc
 } = require("./storage/habitsRepo");
+const {
+  computeStreakDays,
+  isValidDateString,
+  localDateString,
+  normalizeCompletedDates
+} = require("./streaks");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,6 +21,15 @@ app.use(express.static(path.resolve(__dirname, "..", "public")));
 
 function sendError(res, status, code, message) {
   return res.status(status).json({ error: { code, message } });
+}
+
+function enrichHabit(habit) {
+  const completedDates = normalizeCompletedDates(habit.completedDates);
+  return {
+    ...habit,
+    completedDates,
+    streakDays: computeStreakDays(completedDates)
+  };
 }
 
 app.use((err, _req, res, next) => {
@@ -30,7 +45,7 @@ app.get("/api/health", (_req, res) => {
 
 app.get("/api/habits", (_req, res) => {
   try {
-    const habits = sortByCreatedAtDesc(loadHabits());
+    const habits = sortByCreatedAtDesc(loadHabits()).map(enrichHabit);
     return res.status(200).json({ habits });
   } catch (_err) {
     return sendError(res, 500, "READ_FAILED", "Could not read habits data");
@@ -53,13 +68,49 @@ app.post("/api/habits", (req, res) => {
     const habit = {
       id: randomUUID(),
       name,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      completedDates: []
     };
     habits.push(habit);
-    saveHabits(habits);
-    return res.status(201).json({ habit });
+    saveHabits(habits.map((item) => ({
+      ...item,
+      completedDates: normalizeCompletedDates(item.completedDates)
+    })));
+    return res.status(201).json({ habit: enrichHabit(habit) });
   } catch (_err) {
     return sendError(res, 500, "WRITE_FAILED", "Could not save habit");
+  }
+});
+
+app.post("/api/habits/:id/checkin", (req, res) => {
+  const today = localDateString();
+  const rawDate = req.body && req.body.date;
+  const checkinDate = rawDate === undefined ? today : rawDate;
+  if (!isValidDateString(checkinDate) || checkinDate > today) {
+    return sendError(res, 400, "INVALID_DATE", "Date must be a valid local date not in the future");
+  }
+
+  try {
+    const habits = loadHabits();
+    const index = habits.findIndex((habit) => habit.id === req.params.id);
+    if (index < 0) {
+      return sendError(res, 404, "NOT_FOUND", "Habit not found");
+    }
+
+    const currentHabit = habits[index];
+    const completedDates = normalizeCompletedDates(currentHabit.completedDates);
+    if (!completedDates.includes(checkinDate)) {
+      completedDates.push(checkinDate);
+    }
+
+    habits[index] = {
+      ...currentHabit,
+      completedDates: normalizeCompletedDates(completedDates)
+    };
+    saveHabits(habits);
+    return res.status(200).json({ habit: enrichHabit(habits[index]) });
+  } catch (_err) {
+    return sendError(res, 500, "WRITE_FAILED", "Could not update habits data");
   }
 });
 

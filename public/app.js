@@ -4,6 +4,14 @@ const nameEl = document.getElementById("habit-name");
 const addBtnEl = document.getElementById("add-btn");
 const listEl = document.getElementById("habit-list");
 
+function todayLocalDate() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = `${now.getMonth() + 1}`.padStart(2, "0");
+  const day = `${now.getDate()}`.padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function setError(message) {
   errorEl.textContent = message || "";
 }
@@ -15,12 +23,21 @@ function setAdding(isAdding) {
 
 function habitHtml(habit) {
   const created = new Date(habit.createdAt).toLocaleString();
+  const doneToday = Array.isArray(habit.completedDates)
+    ? habit.completedDates.includes(todayLocalDate())
+    : false;
   return `
     <div>
       <div>${habit.name}</div>
       <div class="meta">Created: ${created}</div>
+      <div class="meta">Streak: ${habit.streakDays || 0} day(s)</div>
     </div>
-    <button data-id="${habit.id}" data-action="delete">Delete</button>
+    <div>
+      <button data-id="${habit.id}" data-action="checkin" ${doneToday ? "disabled" : ""}>
+        ${doneToday ? "Done today" : "Mark done"}
+      </button>
+      <button data-id="${habit.id}" data-action="delete">Delete</button>
+    </div>
   `;
 }
 
@@ -76,6 +93,21 @@ async function deleteHabit(id, button) {
   }
 }
 
+async function checkinHabit(id, button) {
+  button.disabled = true;
+  button.textContent = "Saving...";
+  const response = await fetch(`/api/habits/${id}/checkin`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}"
+  });
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}));
+    throw new Error(payload?.error?.message || "Could not check in habit.");
+  }
+}
+
 formEl.addEventListener("submit", async (event) => {
   event.preventDefault();
   setError("");
@@ -103,17 +135,23 @@ listEl.addEventListener("click", async (event) => {
   if (!(target instanceof HTMLButtonElement)) {
     return;
   }
-  if (target.dataset.action !== "delete" || !target.dataset.id) {
+  if (!target.dataset.action || !target.dataset.id) {
     return;
   }
 
   setError("");
+  const action = target.dataset.action;
+  const originalText = target.textContent;
   try {
-    await deleteHabit(target.dataset.id, target);
+    if (action === "delete") {
+      await deleteHabit(target.dataset.id, target);
+    } else if (action === "checkin") {
+      await checkinHabit(target.dataset.id, target);
+    }
     await renderHabits();
   } catch (error) {
     target.disabled = false;
-    target.textContent = "Delete";
+    target.textContent = originalText;
     setError(error.message);
   }
 });

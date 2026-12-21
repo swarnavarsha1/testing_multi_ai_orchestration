@@ -3,6 +3,8 @@
 Simple local app to:
 - Add a habit
 - View all habits in one list
+- Mark habits done for today
+- See current streak days
 - Delete a habit
 
 ## Run locally
@@ -21,6 +23,7 @@ Simple local app to:
 - `GET /api/health`
 - `GET /api/habits`
 - `POST /api/habits` with `{ "name": "read 10 pages" }`
+- `POST /api/habits/:id/checkin` with optional `{ "date": "YYYY-MM-DD" }`
 - `DELETE /api/habits/:id`
 
 All non-2xx errors use:
