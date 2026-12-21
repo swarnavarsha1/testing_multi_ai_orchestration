@@ -21,24 +21,45 @@ function setAdding(isAdding) {
   addBtnEl.textContent = isAdding ? "Adding..." : "Add";
 }
 
-function habitHtml(habit) {
+function createButton(id, action, label, disabled = false) {
+  const button = document.createElement("button");
+  button.dataset.id = id;
+  button.dataset.action = action;
+  button.textContent = label;
+  button.disabled = disabled;
+  return button;
+}
+
+function createHabitRow(habit) {
   const created = new Date(habit.createdAt).toLocaleString();
   const doneToday = Array.isArray(habit.completedDates)
     ? habit.completedDates.includes(todayLocalDate())
     : false;
-  return `
-    <div>
-      <div>${habit.name}</div>
-      <div class="meta">Created: ${created}</div>
-      <div class="meta">Streak: ${habit.streakDays || 0} day(s)</div>
-    </div>
-    <div>
-      <button data-id="${habit.id}" data-action="checkin" ${doneToday ? "disabled" : ""}>
-        Done today
-      </button>
-      <button data-id="${habit.id}" data-action="delete">Delete</button>
-    </div>
-  `;
+
+  const row = document.createElement("li");
+
+  const details = document.createElement("div");
+  const nameEl = document.createElement("div");
+  nameEl.textContent = String(habit.name || "");
+  const createdEl = document.createElement("div");
+  createdEl.className = "meta";
+  createdEl.textContent = `Created: ${created}`;
+  const streakEl = document.createElement("div");
+  streakEl.className = "meta";
+  streakEl.textContent = `Streak: ${habit.streakDays || 0} day(s)`;
+  details.appendChild(nameEl);
+  details.appendChild(createdEl);
+  details.appendChild(streakEl);
+
+  const actions = document.createElement("div");
+  const checkinButton = createButton(habit.id, "checkin", "Done today", doneToday);
+  const deleteButton = createButton(habit.id, "delete", "Delete");
+  actions.appendChild(checkinButton);
+  actions.appendChild(deleteButton);
+
+  row.appendChild(details);
+  row.appendChild(actions);
+  return row;
 }
 
 async function getHabits() {
@@ -63,9 +84,7 @@ async function renderHabits() {
   }
 
   habits.forEach((habit) => {
-    const row = document.createElement("li");
-    row.innerHTML = habitHtml(habit);
-    listEl.appendChild(row);
+    listEl.appendChild(createHabitRow(habit));
   });
 }
 
