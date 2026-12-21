@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Habit Tracker</title>
+    <style>
+      body {
+        margin: 24px auto;
+        max-width: 720px;
+        font-family: Arial, sans-serif;
+        padding: 0 12px;
+      }
+      h1 { margin-bottom: 8px; }
+      .row { display: flex; gap: 8px; margin-bottom: 16px; }
+      input { flex: 1; padding: 8px; font-size: 14px; }
+      button { padding: 8px 12px; cursor: pointer; }
+      button[disabled] { opacity: 0.6; cursor: not-allowed; }
+      ul { list-style: none; padding: 0; }
+      li {
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 10px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .meta { color: #555; font-size: 12px; margin-top: 4px; }
+      .error { color: #b00020; min-height: 20px; margin-bottom: 12px; }
+      .empty { color: #666; }
+    </style>
+  </head>
+  <body>
+    <h1>Habit Tracker</h1>
+    <p>Add a habit, see all habits, and delete any habit.</p>
+    <div id="error" class="error"></div>
+    <form id="habit-form" class="row">
+      <input id="habit-name" type="text" maxlength="120" placeholder="e.g., Drink water" />
+      <button id="add-btn" type="submit">Add</button>
+    </form>
+    <ul id="habit-list"></ul>
+    <script src="/app.js"></script>
+  </body>
+</html>

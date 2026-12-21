@@ -1,0 +1,17 @@
+{
+  "name": "habit-tracker-local",
+  "version": "1.0.0",
+  "description": "Simple local habit tracker",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.1",
+    "vitest": "^2.1.8"
+  }
+}
