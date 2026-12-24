@@ -9,7 +9,7 @@ function todayLocalDate() {
   const year = now.getFullYear();
   const month = `${now.getMonth() + 1}`.padStart(2, "0");
   const day = `${now.getDate()}`.padStart(2, "0");
-  retn `${year}-${month}-${day}`;
+  return `${year}-${month}-${day}`;
 }
 
 function setError(message) {
@@ -24,7 +24,7 @@ function setAdding(isAdding) {
 function createButton(id, action, label, disabled = false) {
   const button = document.createElement("button");
   button.dataset.id = id;
-  buttn.dataset.action = action;
+  button.dataset.action = action;
   button.textContent = label;
   button.disabled = disabled;
   return button;
@@ -36,7 +36,7 @@ function createHabitRow(habit) {
     ? habit.completedDates.includes(todayLocalDate())
     : false;
 
-  const row = docment.createElement("li");
+  const row = document.createElement("li");
 
   const details = document.createElement("div");
   const nameEl = document.createElement("div");
